@@ -210,10 +210,12 @@
 </section>
 <section id="citation" class="section section-footer" aria-labelledby="citation-heading">
 <div class="shell">
-  <div class="section-head">
+  <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <h2 id="citation-heading">Citation</h2>
+    <button id="copy-bibtex" class="button" type="button">Copy BibTeX</button>
   </div>
-  <pre style="margin:0;padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:.875rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere"><code>@misc{dong2026particleforcingguidingspatiotemporal,
+  <span id="bibtex-copy-status" role="status"></span>
+  <pre style="margin:0;padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:.875rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere"><code id="citation-bibtex">@misc{dong2026particleforcingguidingspatiotemporal,
   title         = {Particle Forcing: Guiding Spatio-Temporal Layouts, Learning Physics-Aware Generation},
   author        = {Liang Dong and Haowen Xu and Tieyue Yin and Yunfeng Wu
                    and Jun Sun and Songhua Liu and Yingtian Zou},
@@ -227,4 +229,26 @@
 </section>
 </main>
 <footer class="footer"><div class="shell"><a href="#top">ParForce</a><span>Particle Forcing</span></div></footer>
+<script>
+  const citationCopyButton = document.getElementById('copy-bibtex');
+  const citationCopyStatus = document.getElementById('bibtex-copy-status');
+  const citationBibtex = document.getElementById('citation-bibtex');
+  let citationCopyTimer;
+  citationCopyButton.addEventListener('click', async () => {
+    window.clearTimeout(citationCopyTimer);
+    citationCopyStatus.textContent = '';
+    citationCopyStatus.removeAttribute('aria-label');
+    try {
+      await navigator.clipboard.writeText(citationBibtex.textContent.trim());
+      citationCopyButton.textContent = 'Copied!';
+      citationCopyStatus.setAttribute('aria-label', 'BibTeX copied to the clipboard.');
+      citationCopyTimer = window.setTimeout(() => {
+        citationCopyButton.textContent = 'Copy BibTeX';
+      }, 2000);
+    } catch {
+      citationCopyButton.textContent = 'Copy BibTeX';
+      citationCopyStatus.textContent = 'Could not access the clipboard. Select and copy the BibTeX below.';
+    }
+  });
+</script>
 </body></html>
