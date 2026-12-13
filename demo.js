@@ -43,6 +43,26 @@ function setupParticleBackdrop() {
 
 setupParticleBackdrop();
 
+async function showActionCount(name, url, field, unit) {
+  const count = document.querySelector(`.action-count[data-count="${name}"]`);
+  if (!count) return;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return;
+    const value = (await response.json())[field];
+    if (!Number.isSafeInteger(value) || value < 0) return;
+    const label = value === 1 ? unit : unit + "s";
+    count.textContent = `${value.toLocaleString("en")} ${label}`;
+    count.hidden = false;
+  } catch {
+    // Keep the project links usable if a metric API is unavailable.
+  }
+}
+
+showActionCount("stars", "https://api.github.com/repos/Brady-png/ParForce", "stargazers_count", "star");
+showActionCount("downloads", "https://huggingface.co/api/models/BRADY99/ParForce?expand%5B%5D=downloadsAllTime", "downloadsAllTime", "download");
+
 const galleryNotes = {
   teacher: "Each column shows the method’s conditions above its generated video. Optical flow and point trajectories are visualized for playback.",
   "sim-to-real": "Simulations provide aligned particle and depth supervision. Real videos contribute natural appearance and dynamics to help close the sim-to-real gap. We compare simulation-only training with a 1:1 mix of simulated examples and real RGB–depth pairs on Wan2.1-Fun 1.3B, using the same training budget and inference inputs. Real training clips use depth supervision and zeroed particle latents.",
